@@ -20,7 +20,20 @@ function loadTasks() {
     return items;
   }
 
-  return JSON.parse(savedTasks);
+  try {
+    const tasks = JSON.parse(savedTasks);
+
+    if (Array.isArray(tasks) && tasks.every(function (task) {
+      return typeof task === "string";
+    })) {
+      return tasks;
+    }
+  } catch {
+    // Если данные повреждены, восстановим исходные задачи.
+  }
+
+  saveTasks(items);
+  return items;
 }
 
 function createItem(item) {
@@ -83,7 +96,6 @@ formElement.addEventListener("submit", function (event) {
   event.preventDefault();
 
   const task = inputElement.value.trim();
-
   if (!task) {
     return;
   }
